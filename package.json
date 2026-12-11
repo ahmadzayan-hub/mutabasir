@@ -30,7 +30,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
     "@mlc-ai/web-llm": "^0.2.79",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.4",
@@ -43,7 +42,6 @@
     "pdfjs-dist": "^4.10.38",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "^7.53.2",
     "server-only": "^0.0.1",
     "tailwind-merge": "^2.5.4",
     "zod": "^4.6.7",
