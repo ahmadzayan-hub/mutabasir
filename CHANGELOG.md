@@ -6,6 +6,9 @@ in parentheses.
 
 ## Unreleased — documentation pass
 
+- **Demo hosting:** `render.yaml` runs the app in demo mode on the
+  Render free plan (Node 22). No Supabase variables are set, so it shares no
+  database. See RailMind `docs/DEMO_HOSTING.md`.
 - **Links from RailMind Agent OS:** `/evidence/[evidence_id]` finds the
   project that holds the evidence in this browser and opens it with the
   fact highlighted; it says so when nothing matches. `rm_lang` sets the

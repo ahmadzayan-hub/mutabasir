@@ -1,0 +1,18 @@
+# Render Blueprint for the Mutabasir demo host. Runs in demo mode: no
+# Supabase variables, so no shared database and no real data.
+# Free plan: sleeps after 15 minutes without traffic.
+services:
+  - type: web
+    name: mutabasir-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_RAILMIND_URL
+        sync: false
