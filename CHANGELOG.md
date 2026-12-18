@@ -6,6 +6,11 @@ in parentheses.
 
 ## Unreleased — documentation pass
 
+- **Security:** sign-in no longer redirects off-site. `next` was
+  accepted when it started with `/`, so `//host` sent a newly signed-in
+  user to another site. `safeNextPath` (`src/lib/auth/safe-next.ts`) now
+  accepts only a path on this site. The proxy also keeps the query of
+  the requested page in `next`, so deep links survive sign-in.
 - **Docs:** full audit + release-readiness documentation set added
   under `docs/` per the master prompt (this commit)
 

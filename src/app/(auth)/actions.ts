@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 export type AuthState = {
   ok: boolean;
@@ -58,12 +59,10 @@ export async function signInAction(
   }
 
   revalidatePath("/", "layout");
-  const target =
-    parsed.data.next && parsed.data.next.startsWith("/")
-      ? parsed.data.next
-      : "/projects";
-  // typedRoutes is on but `next` is user-supplied — cast to satisfy the
-  // generated route union while still validating shape above.
+  // `next` is user-supplied: safeNextPath keeps it on this site (an earlier
+  // startsWith("/") check let "//host" through, an open redirect).
+  const target = safeNextPath(parsed.data.next);
+  // typedRoutes is on; the cast satisfies the generated route union.
   redirect(target as "/projects");
 }
 

@@ -9,8 +9,21 @@ import { createServerClient } from "@supabase/ssr";
 // Demo mode (env vars missing) is a no-op so the cookie-backed mock store
 // continues to work unchanged.
 
-const PROTECTED_PREFIXES = ["/projects", "/new", "/settings"];
+export const PROTECTED_PREFIXES = ["/projects", "/new", "/settings"];
 const AUTH_PREFIXES = ["/sign-in", "/sign-up"];
+
+function matches(prefixes: readonly string[], pathname: string): boolean {
+  return prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+export function isProtectedPath(pathname: string): boolean {
+  return matches(PROTECTED_PREFIXES, pathname);
+}
+
+/** The `next` value stored on the sign-in redirect: path and query of the request. */
+export function nextParamFor(pathname: string, search: string): string {
+  return pathname + search;
+}
 
 export async function proxy(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -44,17 +57,16 @@ export async function proxy(req: NextRequest) {
   }
 
   const pathname = req.nextUrl.pathname;
-  const isProtected = PROTECTED_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/"),
-  );
-  const isAuthPage = AUTH_PREFIXES.some(
-    (p) => pathname === p || pathname.startsWith(p + "/"),
-  );
+  const isProtected = isProtectedPath(pathname);
+  const isAuthPage = matches(AUTH_PREFIXES, pathname);
 
   if (isProtected && !user) {
     const redirectUrl = req.nextUrl.clone();
     redirectUrl.pathname = "/sign-in";
-    redirectUrl.searchParams.set("next", pathname);
+    // Keep the query so a deep link (for example ?focus=...&rm_lang=ar)
+    // survives sign-in. signInAction validates it with safeNextPath.
+    redirectUrl.search = "";
+    redirectUrl.searchParams.set("next", nextParamFor(pathname, req.nextUrl.search));
     return NextResponse.redirect(redirectUrl);
   }
   if (isAuthPage && user) {
