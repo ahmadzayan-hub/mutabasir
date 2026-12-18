@@ -208,7 +208,7 @@ export async function mintEvidenceForFacts(input: {
 
 // --- Validation (contract guard, mirrors the JSON Schema) -------------------
 
-const EVIDENCE_ID_RE = /^ev_[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
+export const EVIDENCE_ID_RE = /^ev_[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
 const SOURCE_HASH_RE = /^sha256:[0-9a-f]{64}$/;
 const CLASSIFICATIONS: EvidenceClassification[] = [
   "public",

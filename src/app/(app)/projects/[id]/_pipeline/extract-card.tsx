@@ -25,6 +25,8 @@ interface Props {
   canRun: boolean;
   onRun: () => void;
   onToggleVerified: (id: string) => void;
+  /** Evidence id from a RailMind link; its fact is highlighted. */
+  focusedEvidenceId?: string | null;
 }
 
 export function ExtractCard({
@@ -35,6 +37,7 @@ export function ExtractCard({
   canRun,
   onRun,
   onToggleVerified,
+  focusedEvidenceId = null,
 }: Props) {
   const { t, locale } = useLocale();
   const grouped = useMemo(
@@ -98,6 +101,8 @@ export function ExtractCard({
                       onToggleVerified={onToggleVerified}
                       verifyLabel={t.pipeline.extract.verify}
                       verifiedLabel={t.pipeline.extract.verified}
+                      focused={Boolean(focusedEvidenceId) && f.evidence_id === focusedEvidenceId}
+                      focusedLabel={t.railmind.linkedFact}
                     />
                   ))}
                 </div>

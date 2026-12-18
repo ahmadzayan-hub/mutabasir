@@ -7,6 +7,7 @@ describe("proxy sign-in redirect", () => {
     expect(isProtectedPath("/projects")).toBe(true);
     expect(isProtectedPath("/projects/p1")).toBe(true);
     expect(isProtectedPath("/settings")).toBe(true);
+    expect(isProtectedPath("/evidence/ev_01M1TXDCT00000000000000001")).toBe(true);
     expect(isProtectedPath("/projectsx")).toBe(false);
     expect(isProtectedPath("/pricing")).toBe(false);
   });

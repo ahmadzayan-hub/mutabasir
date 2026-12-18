@@ -32,6 +32,7 @@ import { composeBrief } from "@/lib/brief/composer";
 import { StageTabs, type StageId } from "./_pipeline/stage-tabs";
 import { UploadCard } from "./_pipeline/upload-card";
 import { AiEngineCard } from "./_pipeline/ai-engine-card";
+import { NO_RAILMIND_LINK, type RailMindLink } from "@/lib/railmind/link";
 import { ExtractCard } from "./_pipeline/extract-card";
 import { BriefCard } from "./_pipeline/brief-card";
 import { PublishCard, type QualitySummary } from "./_pipeline/publish-card";
@@ -43,6 +44,8 @@ import { EvidenceSplitView } from "@/components/evidence/evidence-split-view";
 
 interface Props {
   project: DbProject;
+  /** RailMind link on this page, if any: highlights one fact, changes nothing. */
+  link?: RailMindLink;
 }
 
 const MAX_FILES = 25;
@@ -54,7 +57,7 @@ const INITIAL_STATE: PipelineState = {
   snapshots: [],
 };
 
-export function ProjectPipeline({ project }: Props) {
+export function ProjectPipeline({ project, link = NO_RAILMIND_LINK }: Props) {
   const { dir } = useLocale();
 
   // Persisted state
@@ -82,6 +85,16 @@ export function ProjectPipeline({ project }: Props) {
 
   // Stage tab
   const [active, setActive] = useState<StageId>("upload");
+
+  // RailMind link: the fact carrying the linked evidence, if this project holds it.
+  const focusedEvidenceId =
+    link.focus && state.facts.some((f) => f.evidence_id === link.focus) ? link.focus : null;
+  const openedForFocus = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hydrated || !focusedEvidenceId || openedForFocus.current === focusedEvidenceId) return;
+    openedForFocus.current = focusedEvidenceId;
+    setActive("extract");
+  }, [hydrated, focusedEvidenceId]);
 
   // Upload state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -419,6 +432,25 @@ export function ProjectPipeline({ project }: Props) {
         {locale === "ar" ? "نموذج محلي فقط. الحقائق التجريبية ليست أدلة. النشر يتطلب المصدر المتاح ومراجعة بشرية لكل ادعاء؛ بعد إعادة التحميل أعد الاستخراج والمراجعة. لا يوجد اعتماد مؤسسي أو حفظ سحابي دائم."
           : "Local demo only. Template facts are not evidence. Publication requires available sources and human review of every claim; after reload, re-extract and review. No organizational approval or durable cloud storage."}
       </p>
+      {(link.focus || link.fromRailMind) && (
+        <p
+          role="note"
+          className={
+            focusedEvidenceId
+              ? "rounded-xl border border-brand-navy/20 bg-brand-navy/5 p-3 text-sm text-slate-700"
+              : "rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+          }
+        >
+          {link.focus && focusedEvidenceId ? t.railmind.openedMatch : t.railmind.openedMissing}
+          {link.entity && (
+            <>
+              {" "}
+              {t.railmind.platformId}{" "}
+              <span className="break-all font-mono text-xs" dir="ltr">{link.entity}</span>
+            </>
+          )}
+        </p>
+      )}
       <StageTabs stages={stages} active={active} onSelect={setActive} />
 
       <AnimatePresence mode="wait">
@@ -470,6 +502,7 @@ export function ProjectPipeline({ project }: Props) {
                 canRun={state.documents.length > 0}
                 onRun={handleExtract}
                 onToggleVerified={toggleVerified}
+                focusedEvidenceId={focusedEvidenceId}
               />
               {state.facts.length > 0 && (
                 <AgentPanel

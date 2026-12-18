@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { CheckCheck } from "lucide-react";
 import type { DbExtractedFact } from "@/types/database";
 import type { PipelineDocument } from "@/lib/store/pipeline-store";
@@ -16,6 +17,9 @@ interface Props {
   verifyLabel?: string;
   verifiedLabel?: string;
   compact?: boolean;
+  /** Highlighted because a RailMind link points at its evidence. Display only. */
+  focused?: boolean;
+  focusedLabel?: string;
 }
 
 const CONFIDENCE_TONE: Record<string, string> = {
@@ -34,18 +38,34 @@ export function FactItem({
   verifyLabel,
   verifiedLabel,
   compact = false,
+  focused = false,
+  focusedLabel,
 }: Props) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!focused || !ref.current) return;
+    ref.current.scrollIntoView({ block: "center", behavior: "smooth" });
+    ref.current.focus({ preventScroll: true });
+  }, [focused]);
   const meta = describeFactType(fact.fact_type, locale);
   const doc = documents?.find((d) => d.id === fact.document_id);
   const tone = CONFIDENCE_TONE[fact.confidence] ?? CONFIDENCE_TONE.LOW;
 
   return (
     <div
+      ref={ref}
+      id={focused && fact.evidence_id ? `evidence-${fact.evidence_id}` : undefined}
+      tabIndex={focused ? -1 : undefined}
+      aria-current={focused ? "true" : undefined}
       className={cn(
         "rounded-xl border bg-white",
         compact ? "border-slate-200/70 p-3" : "border-slate-200 p-4",
+        focused && "border-brand-navy ring-2 ring-brand-navy/20 outline-none",
       )}
     >
+      {focused && focusedLabel && (
+        <p className="mb-2 text-[11px] font-semibold text-brand-navy">{focusedLabel}</p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">

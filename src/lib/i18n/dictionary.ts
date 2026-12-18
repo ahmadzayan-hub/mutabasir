@@ -471,6 +471,24 @@ export const dictionary = {
       learnMore: "Learn more",
       close: "Close",
     },
+    railmind: {
+      back: "Back to RailMind",
+      linkedFact: "Linked from RailMind",
+      platformId: "Platform id:",
+      openedMatch: "Opened from RailMind. The linked fact is highlighted below.",
+      openedMissing:
+        "Opened from RailMind, but no fact in this project carries the linked evidence. The document may have been extracted again, which mints new evidence ids.",
+      resolving: "Finding the evidence…",
+      notFoundTitle: "Evidence not found in this browser",
+      notFoundBody:
+        "Mutabasir keeps extracted evidence in the browser that produced it, until it moves to the shared database. Open this link on the device where the document was extracted. The evidence may also have been replaced by a new extraction, or you may not have access to it.",
+      ambiguousTitle: "This evidence appears in more than one project",
+      ambiguousBody: "Choose the project to open. Mutabasir does not choose for you.",
+      invalidTitle: "This link does not name valid evidence",
+      invalidBody: "The evidence id in the link is not in the expected format, so nothing was looked up.",
+      evidenceId: "Evidence id:",
+      openProjects: "Open the project list",
+    },
     footer: {
       built: "Built by Beyond Connect General Trading L.L.C",
       version: "v1 · Foundation",
@@ -964,6 +982,24 @@ export const dictionary = {
       confirm: "تأكيد",
       learnMore: "تفاصيل أكثر",
       close: "إغلاق",
+    },
+    railmind: {
+      back: "رجوع إلى RailMind",
+      linkedFact: "مرتبطة من RailMind",
+      platformId: "المعرّف في المنصة:",
+      openedMatch: "فُتحت من RailMind. الحقيقة المرتبطة مميزة أدناه.",
+      openedMissing:
+        "فُتحت من RailMind، لكن لا توجد في هذا المشروع حقيقة تحمل الدليل المرتبط. ربما أُعيد استخراج المستند، وإعادة الاستخراج تُنشئ معرّفات أدلة جديدة.",
+      resolving: "جارٍ البحث عن الدليل…",
+      notFoundTitle: "الدليل غير موجود في هذا المتصفح",
+      notFoundBody:
+        "يحفظ مُتَبَصِّر الأدلة المستخرجة في المتصفح الذي استُخرجت فيه، إلى أن تنتقل إلى قاعدة البيانات المشتركة. افتح هذا الرابط على الجهاز الذي استُخرج فيه المستند. وقد يكون الدليل استُبدل باستخراج جديد، أو قد لا تملك صلاحية الوصول إليه.",
+      ambiguousTitle: "هذا الدليل موجود في أكثر من مشروع",
+      ambiguousBody: "اختر المشروع الذي تريد فتحه. لا يختار مُتَبَصِّر نيابةً عنك.",
+      invalidTitle: "هذا الرابط لا يحمل معرّف دليل صحيحاً",
+      invalidBody: "معرّف الدليل في الرابط ليس بالصيغة المتوقعة، لذلك لم يُجرَ أي بحث.",
+      evidenceId: "معرّف الدليل:",
+      openProjects: "فتح قائمة المشاريع",
     },
     footer: {
       built: "من تطوير شركة بيوند كونكت للتجارة العامة ذ.م.م",

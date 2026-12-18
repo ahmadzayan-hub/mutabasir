@@ -1,6 +1,6 @@
 # Proposal: opening Mutabasir evidence from RailMind links
 
-Status: **proposed, awaiting the Mutabasir owner's decision.** No code has changed.
+Status: **accepted on 2026-12-18 (option B), implemented.** See [`../railmind-links.md`](../railmind-links.md). The sign-in findings in section 6 are fixed.
 Date: 2026-12-18.
 Related: RailMind Agent OS ADR-004 Phase D (platform shell) and Platform Contract v0.2, section 8, item 4. VERTEX and ExecFlow already read these links.
 

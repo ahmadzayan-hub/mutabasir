@@ -6,6 +6,14 @@ in parentheses.
 
 ## Unreleased — documentation pass
 
+- **Links from RailMind Agent OS:** `/evidence/[evidence_id]` finds the
+  project that holds the evidence in this browser and opens it with the
+  fact highlighted; it says so when nothing matches. `rm_lang` sets the
+  language, and `NEXT_PUBLIC_RAILMIND_URL` adds "Back to RailMind". Read
+  only, no change to `EvidenceObject`. See `docs/railmind-links.md`.
+- **Fix:** the project page grew wider than a phone screen on the
+  extraction tab (698 px of sideways scroll at 390 px). The page grid
+  now has a bounded column on mobile.
 - **Security:** sign-in no longer redirects off-site. `next` was
   accepted when it started with `/`, so `//host` sent a newly signed-in
   user to another site. `safeNextPath` (`src/lib/auth/safe-next.ts`) now

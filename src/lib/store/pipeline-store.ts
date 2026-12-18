@@ -162,3 +162,38 @@ export function formatBytes(n: number, locale: "en" | "ar" = "en"): string {
   const formatted = i === 0 ? v.toFixed(0) : v.toFixed(1);
   return `${formatted} ${units[i]}`;
 }
+
+/** Minimal storage surface, so the lookup can be tested without a browser. */
+export interface KeyValueStorage {
+  readonly length: number;
+  key(index: number): string | null;
+  getItem(key: string): string | null;
+}
+
+/**
+ * Project ids whose pipeline, in this browser, holds the evidence id (as an
+ * evidence object or as a fact's evidence_id). Read only. Unreadable entries
+ * are skipped. Evidence lives in browser storage until Phase 3, so another
+ * browser finds nothing.
+ */
+export function findProjectsHoldingEvidence(
+  evidenceId: string,
+  storage: KeyValueStorage | null = isBrowser() ? localStorage : null,
+): string[] {
+  if (!storage) return [];
+  const found: string[] = [];
+  const prefix = `${PREFIX}.`;
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key || !key.startsWith(prefix)) continue;
+    try {
+      const parsed = JSON.parse(storage.getItem(key) ?? "null") as Partial<PipelineState> | null;
+      const inEvidence = Array.isArray(parsed?.evidence) && parsed.evidence.some((e) => e?.evidence_id === evidenceId);
+      const inFacts = Array.isArray(parsed?.facts) && parsed.facts.some((f) => f?.evidence_id === evidenceId);
+      if (inEvidence || inFacts) found.push(key.slice(prefix.length));
+    } catch {
+      // A corrupt entry is not evidence of anything; skip it.
+    }
+  }
+  return found.sort();
+}

@@ -4,12 +4,12 @@ import { createServerClient } from "@supabase/ssr";
 // Middleware does two things:
 // 1) Refresh the Supabase session by calling getUser() — the SDK rewrites
 //    the auth cookies onto the outgoing response when refresh is needed.
-// 2) Gate the workspace routes (/projects, /new, /settings) behind auth.
+// 2) Gate the workspace routes (/projects, /new, /settings, /evidence) behind auth.
 // Auth pages (/sign-in, /sign-up) redirect authed users to /projects.
 // Demo mode (env vars missing) is a no-op so the cookie-backed mock store
 // continues to work unchanged.
 
-export const PROTECTED_PREFIXES = ["/projects", "/new", "/settings"];
+export const PROTECTED_PREFIXES = ["/projects", "/new", "/settings", "/evidence"];
 const AUTH_PREFIXES = ["/sign-in", "/sign-up"];
 
 function matches(prefixes: readonly string[], pathname: string): boolean {

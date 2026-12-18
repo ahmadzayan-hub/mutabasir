@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { FolderKanban, PlusCircle, Settings as SettingsIcon } from "lucide-react";
+import { FolderKanban, PlusCircle, Settings as SettingsIcon, Undo2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Wordmark } from "@/components/branding/wordmark";
 import { LocaleToggle } from "@/components/branding/locale-toggle";
@@ -11,6 +11,11 @@ import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/locale-provider";
 import { signOutAction } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils/cn";
+import { railMindUrl } from "@/lib/railmind/link";
+
+// Shared navigation with RailMind Agent OS: shown only when
+// NEXT_PUBLIC_RAILMIND_URL is https (or http on localhost) without credentials.
+const RAILMIND_URL = railMindUrl(process.env.NEXT_PUBLIC_RAILMIND_URL);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -77,6 +82,18 @@ export function AppShell({ children, userEmail, usingRealAuth }: AppShellProps) 
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {RAILMIND_URL && (
+              <a
+                href={RAILMIND_URL}
+                rel="noopener noreferrer"
+                aria-label={t.railmind.back}
+                title={t.railmind.back}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-brand-navy hover:bg-brand-navy/10"
+              >
+                <Undo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+                <span className="hidden lg:inline">{t.railmind.back}</span>
+              </a>
+            )}
             <LocaleToggle />
             <span className="hidden text-xs text-slate-500 md:inline">
               {userEmail}

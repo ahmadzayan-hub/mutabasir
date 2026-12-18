@@ -24,8 +24,10 @@ import type { DbProject } from "@/types/database";
 import { cn } from "@/lib/utils/cn";
 import { deleteProjectAction } from "../../new/actions";
 import { ProjectPipeline } from "./project-pipeline";
+import { RailMindLanguage } from "@/components/railmind/railmind-language";
+import type { RailMindLink } from "@/lib/railmind/link";
 
-export function ProjectDetailView({ project }: { project: DbProject }) {
+export function ProjectDetailView({ project, link }: { project: DbProject; link: RailMindLink }) {
   const { t, dir, locale } = useLocale();
   const theme = getTheme(project.theme);
   const themeName = locale === "ar" ? theme.name_ar : theme.name_en;
@@ -93,13 +95,14 @@ export function ProjectDetailView({ project }: { project: DbProject }) {
       </motion.header>
 
       {/* Two-column workspace */}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <ProjectPipeline project={project} />
+          <RailMindLanguage lang={link.lang} />
+          <ProjectPipeline project={project} link={link} />
         </motion.div>
 
         <motion.aside
