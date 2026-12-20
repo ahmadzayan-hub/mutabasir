@@ -21,6 +21,7 @@ import { useLocale } from "@/lib/i18n/locale-provider";
 import { formatDate } from "@/lib/utils/dates";
 import { formatNumber, formatRatio } from "@/lib/utils/numbers";
 import { cn } from "@/lib/utils/cn";
+import { currentPublishedSnapshot } from "@/lib/brief/local-publication";
 import type { DbProject } from "@/types/database";
 import { loadPipeline, type PipelineState } from "@/lib/store/pipeline-store";
 import {
@@ -44,27 +45,29 @@ export function PublishedView({ project }: Props) {
     setState(loadPipeline(project.id));
   }, [project.id]);
 
+  const published = useMemo(() => currentPublishedSnapshot(state), [state]);
+
   useEffect(() => {
-    if (!shouldPrint || !state) return;
+    if (!shouldPrint || !published) return;
     const timer = window.setTimeout(() => window.print(), 600);
     return () => window.clearTimeout(timer);
-  }, [shouldPrint, state]);
+  }, [shouldPrint, published]);
 
-  const brief = state?.briefs[0] ?? null;
-  const snapshot = state?.snapshots[0] ?? null;
+  const brief = published?.brief ?? null;
+  const snapshot = published?.snapshot ?? null;
 
   const grouped = useMemo(
-    () => groupFactsByCategory(state?.facts ?? [], locale),
-    [state, locale],
+    () => groupFactsByCategory(published?.facts ?? [], locale),
+    [published, locale],
   );
 
   const confidenceCounts = useMemo(() => {
     const c = { HIGH: 0, MEDIUM: 0, LOW: 0 };
-    for (const f of state?.facts ?? []) {
+    for (const f of published?.facts ?? []) {
       c[f.confidence] += 1;
     }
     return c;
-  }, [state]);
+  }, [published]);
 
   const authority =
     (isAr && project.client_authority_ar) || project.client_authority_en || "";
@@ -90,7 +93,7 @@ export function PublishedView({ project }: Props) {
           {isAr ? "نسخة محلية تجريبية، غير معتمدة مؤسسياً. لا يمكن إعادة التحقق من المصادر بعد إعادة التحميل؛ لا تستخدم لاتخاذ القرارات."
             : "LOCAL DEMO COPY — not organizationally approved. Sources cannot be revalidated after reload; do not use for decisions."}
         </p>
-        {!shouldPrint && (
+        {!shouldPrint && published && (
           <div className="mb-6 flex flex-wrap justify-end gap-2 print:hidden">
             <Button
               size="sm"
@@ -216,11 +219,11 @@ export function PublishedView({ project }: Props) {
                     {isAr ? "توزيع الثقة" : "Confidence mix"}
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    {formatNumber(state.facts.length, locale)}{" "}
-                    {isAr ? "واقعة" : state.facts.length === 1 ? "fact" : "facts"}{" "}
+                    {formatNumber(published!.facts.length, locale)}{" "}
+                    {isAr ? "واقعة" : published!.facts.length === 1 ? "fact" : "facts"}{" "}
                     ·{" "}
-                    {formatNumber(state.documents.length, locale)}{" "}
-                    {isAr ? "مستند" : state.documents.length === 1 ? "document" : "documents"}
+                    {formatNumber(published!.documentCount, locale)}{" "}
+                    {isAr ? "مستند" : published!.documentCount === 1 ? "document" : "documents"}
                   </p>
                 </div>
                 <ConfidenceBar
@@ -284,7 +287,7 @@ export function PublishedView({ project }: Props) {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <FileText className="h-3.5 w-3.5" />
-                  {formatNumber(state.documents.length, locale)}{" "}
+                  {formatNumber(published!.documentCount, locale)}{" "}
                   {isAr ? "مستند" : "document(s)"}
                 </span>
                 <span className="font-mono">
@@ -314,7 +317,7 @@ function EmptyPublished({ project }: { project: DbProject }) {
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           {isAr
             ? "تُخزَّن لقطات النشر محلّياً في المتصفّح الذي أُنشئت منه. إن كنت تفتح هذا الرابط من جهازٍ آخر، أو نافذة خاصّة، أو مسحت بيانات الموقع، فلن تظهر اللقطة هنا. عد إلى صفحة المشروع وانشر لقطةً جديدة."
-            : "Published snapshots live in the browser they were created on. If you're on a different device, in a private window, or cleared site data, the snapshot won't appear here. Return to the project and publish a fresh snapshot."}
+            : "No current published copy is available in this browser. If the draft or review changed, return to the project, verify it and publish again."}
         </p>
         <a
           href={`/projects/${project.id}`}

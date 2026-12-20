@@ -27,6 +27,7 @@ import {
 } from "@/lib/llm/web-llm";
 import { extractFactsWithLlm } from "@/lib/extraction/llm-extractor";
 import { asTemplateFacts, runMockExtraction } from "@/lib/extraction/mock-extractor";
+import { currentPublishedSnapshot } from "@/lib/brief/local-publication";
 import { canPublishBrief, hasSource, reviewedFacts, reviewKey } from "@/lib/brief/evidence-gate";
 import { composeBrief } from "@/lib/brief/composer";
 import { StageTabs, type StageId } from "./_pipeline/stage-tabs";
@@ -373,7 +374,7 @@ export function ProjectPipeline({ project }: Props) {
     setState((s) => ({ ...s, snapshots: [snapshot, ...s.snapshots] }));
   }
 
-  const latestSnapshot = state.snapshots[0] ?? null;
+  const latestSnapshot = currentPublishedSnapshot(state)?.snapshot ?? null;
 
   const { t } = useLocale();
   const stages = [
