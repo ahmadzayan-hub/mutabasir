@@ -4,5 +4,10 @@
   "buildCommand": "next build",
   "installCommand": "npm install",
   "devCommand": "next dev",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "git": {
+    "deploymentEnabled": {
+      "qa/mutabasir-synthetic-review-20261220": false
+    }
+  }
 }
